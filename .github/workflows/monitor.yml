@@ -1,0 +1,65 @@
+# MEGAPARC — the independent external monitor (OWNER «ANALYTICS CONTROLLED RELEASE & OPERATIONAL MONITORING» §4, 02.12.2026).
+#
+# PREPARED, INACTIVE until the repository variable MONITOR_ENABLED is «true» (Settings → Secrets and variables → Actions → Variables):
+# the schedule exists, every run is skipped before it starts anything. Activation and deactivation need no release of the site.
+#
+# What it watches (read-only, the GET requests of an ordinary visitor, from GitHub's infrastructure — outside Cloudflare, so a complete
+# outage of the server is seen): the site (RO / RU / EN home, Moscova 20, leasing, privacy, the planner page), HTTP → HTTPS and the
+# bare domain → www, sitemap, robots.txt, 404, the NBM rate record, the 360° tour, the two films (R2), the server, the chat and
+# Turnstile, the planner's calendar (and whether Moscova 20 has a free time), the Commercial Desk page and its protected module.
+# Queues, Telegram deliveries and retention are reported by the server itself in the managers' group (its own monitor).
+#
+# Where it reports: the topic «MONITORING» of the closed group «MEGAPARC Commercial», through a SEPARATE notifier bot that can only post:
+#   secret   ALERT_TELEGRAM_TOKEN   the notifier bot's token (never the production bot's)
+#   secret   ALERT_TELEGRAM_CHATS   the group's id (-100…)
+#   variable ALERT_TELEGRAM_THREAD  the id of the topic «MONITORING»
+#   variable MONITOR_ENABLED        «true» switches the schedule on
+# One message when a critical check fails that was not failing (a new or a repeated critical failure), a reminder once an hour while
+# failures last, one message when everything is resolved. No personal data and no secret is ever sent; the job never fails on a finding
+# (so GitHub sends no e-mail every 10 minutes) — the message in the topic is the alert.
+# Cost: GitHub Actions minutes of a public repository are free; the Telegram Bot API is free. No paid service.
+name: Monitor
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    if: vars.MONITOR_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/monitor
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: The previous run's memory
+        uses: actions/cache/restore@v4
+        with:
+          path: monitor-state.json
+          key: monitor-state-${{ github.run_id }}
+          restore-keys: monitor-state-
+      - name: Check the site and the server
+        env:
+          STATE_FILE: monitor-state.json
+          ALERT_TELEGRAM_TOKEN: ${{ secrets.ALERT_TELEGRAM_TOKEN }}
+          ALERT_TELEGRAM_CHATS: ${{ secrets.ALERT_TELEGRAM_CHATS }}
+          ALERT_TELEGRAM_THREAD: ${{ vars.ALERT_TELEGRAM_THREAD }}
+        run: node .github/monitor/monitor.mjs || echo "critical checks failed — reported in the topic"
+      - name: Keep the memory for the next run
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: monitor-state.json
+          key: monitor-state-${{ github.run_id }}
