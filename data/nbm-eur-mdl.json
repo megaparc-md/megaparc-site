@@ -3,11 +3,11 @@
   "base": "EUR",
   "quote": "MDL",
   "rate": 20.1876,
-  "date": "2026-12-12",
-  "source": "https://www.bnm.md/en/official_exchange_rates?get_xml=1&date=12.12.2026",
+  "date": "2026-12-13",
+  "source": "https://www.bnm.md/en/official_exchange_rates?get_xml=1&date=13.12.2026",
   "publisher": "Banca Națională a Moldovei (NBM)",
-  "fetchedAt": "2026-12-12T11:50:15.248Z",
+  "fetchedAt": "2026-12-13T09:39:05.320Z",
   "status": "ok",
-  "statusAt": "2026-12-12T11:50:15.248Z",
+  "statusAt": "2026-12-13T09:39:05.320Z",
   "note": null
 }
