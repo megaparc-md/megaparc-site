@@ -2,12 +2,12 @@
   "schema": "megaparc-nbm-rate/1",
   "base": "EUR",
   "quote": "MDL",
-  "rate": 20.0601,
-  "date": "2026-12-17",
-  "source": "https://www.bnm.md/en/official_exchange_rates?get_xml=1&date=17.12.2026",
+  "rate": 20.0621,
+  "date": "2026-12-18",
+  "source": "https://www.bnm.md/en/official_exchange_rates?get_xml=1&date=18.12.2026",
   "publisher": "Banca Națională a Moldovei (NBM)",
-  "fetchedAt": "2026-12-17T02:19:52.901Z",
+  "fetchedAt": "2026-12-18T01:28:40.690Z",
   "status": "ok",
-  "statusAt": "2026-12-17T02:19:52.901Z",
+  "statusAt": "2026-12-18T01:28:40.690Z",
   "note": null
 }
